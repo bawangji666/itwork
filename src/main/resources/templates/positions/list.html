@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT岗位管理 - 全屏模式</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 100%;
+        }
+
+        .header h2 {
+            font-weight: 600;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.85;
+            font-size: 16px;
+        }
+
+        .add-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: 20px;
+            overflow: hidden;
+            gap: 20px;
+        }
+
+        .toolbar {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #eaeef2;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr) auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .form-control {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-control label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .form-control input {
+            padding: 10px 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .form-control input:focus {
+            outline: none;
+            border-color: #4b6cb7;
+            box-shadow: 0 0 0 3px rgba(75, 108, 183, 0.1);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4b6cb7 0%, #3a56a4 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(75, 108, 183, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #4a5568;
+            border: 1px solid #d1d9e6;
+        }
+
+        .btn-secondary:hover {
+            background: #edf2f7;
+            border-color: #c3cfe2;
+        }
+
+        .data-section {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #eaeef2;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eaeef2;
+        }
+
+        .stats {
+            font-size: 14px;
+            color: #5a6c7d;
+        }
+
+        .table-container {
+            flex: 1;
+            overflow: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background: linear-gradient(135deg, #4b6cb7 0%, #3a56a4 100%);
+            color: white;
+            z-index: 5;
+        }
+
+        th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #eaeef2;
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+
+        tbody tr:nth-child(even):hover {
+            background-color: #f1f3f4;
+        }
+
+        td {
+            padding: 12px;
+            font-size: 14px;
+            color: #2c3e50;
+            max-width: 250px;
+        }
+
+        .text-cell {
+            word-break: break-word;
+            line-height: 1.4;
+            max-width: 250px;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: none;
+        }
+
+        .edit-btn {
+            background: #f8f9fa;
+            color: #4a5568;
+            border: 1px solid #d1d9e6;
+        }
+
+        .edit-btn:hover {
+            background: #edf2f7;
+            border-color: #c3cfe2;
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .empty-row {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+            border-top: 1px solid #eaeef2;
+            background: #f8f9fa;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #d1d9e6;
+            border-radius: 4px;
+            background: white;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 0 3px;
+        }
+
+        .page-btn:hover, .page-btn.active {
+            background: #4b6cb7;
+            color: white;
+            border-color: #4b6cb7;
+        }
+
+        @media (max-width: 1400px) {
+            .filter-form {
+                grid-template-columns: repeat(2, 1fr) auto;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-actions {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+
+            .table-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+    <!-- 使用Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h2>IT岗位管理系统（20234242 王佳伟）</h2>
+                <p>全屏模式 - 高效管理招聘岗位信息</p>
+            </div>
+            <a th:href="@{/positions/new}" class="add-btn">
+                <i class="fas fa-plus"></i> 添加新岗位
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="toolbar">
+            <form class="filter-form" th:action="@{/positions}" method="get">
+                <div class="form-control">
+                    <label for="company">企业名称</label>
+                    <input type="text" id="company" name="company" placeholder="输入企业名称" th:value="${company}">
+                </div>
+                <div class="form-control">
+                    <label for="job">岗位名称</label>
+                    <input type="text" id="job" name="job" placeholder="输入岗位名称" th:value="${job}">
+                </div>
+                <div class="form-control">
+                    <label for="location">工作地点</label>
+                    <input type="text" id="location" name="location" placeholder="输入工作地点" th:value="${location}">
+                </div>
+                <div class="form-control">
+                    <label for="keyword">关键词</label>
+                    <input type="text" id="keyword" name="keyword" placeholder="要求/描述关键词" th:value="${keyword}">
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter"></i> 筛选
+                    </button>
+                    <a th:href="@{/positions}" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> 重置
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="data-section">
+            <div class="table-header">
+                <div class="stats">共 <strong th:text="${#lists.size(positions)}">0</strong> 个岗位</div>
+                <div>全屏模式 - 充分利用大屏幕空间</div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th width="5%">序号</th>
+                        <th width="12%">企业名称</th>
+                        <th width="12%">岗位名称</th>
+                        <th width="8%">薪资</th>
+                        <th width="10%">工作地点</th>
+                        <th width="8%">记录时间</th>
+                        <th width="8%">最后修改</th>
+                        <th width="10%">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p, stat : ${positions}">
+                        <td th:text="${stat.count}"></td>
+                        <td th:text="${p.companyName}"></td>
+                        <td th:text="${p.jobName}"></td>
+                        <td th:text="${p.salary}"></td>
+                        <td th:text="${p.workLocation}"></td>
+                        <td th:text="${p.recordDate != null ? #temporals.format(p.recordDate, 'yyyy-MM-dd HH:mm:ss') : '-'}"></td>
+                        <td th:text="${p.lastUpdate != null ? #temporals.format(p.lastUpdate, 'yyyy-MM-dd HH:mm:ss') : '-'}"></td>
+                        <td class="actions-cell">
+                            <a th:href="@{'/positions/' + ${p.id}}" class="action-btn edit-btn">
+                                <i class="fas fa-eye"></i> 查看
+                            </a>
+                            <a th:href="@{'/positions/' + ${p.id} + '/edit'}" class="action-btn edit-btn">
+                                <i class="fas fa-edit"></i> 修改
+                            </a>
+                            <form th:action="@{'/positions/' + ${p.id} + '/delete'}" method="post" onsubmit="return confirm('确定删除该岗位吗？');" style="display: inline;">
+                                <button type="submit" class="action-btn delete-btn">
+                                    <i class="fas fa-trash"></i> 删除
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(positions)}">
+                        <td colspan="8" class="empty-row">暂无岗位数据</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <button class="page-btn">4</button>
+                <button class="page-btn">5</button>
+                <button class="page-btn">...</button>
+                <button class="page-btn">10</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 简单的表格行点击效果
+    document.addEventListener('DOMContentLoaded', function() {
+        const rows = document.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            row.addEventListener('click', function(e) {
+                // 防止点击操作按钮时触发
+                if (!e.target.closest('.actions-cell')) {
+                    this.style.backgroundColor = '#e3f2fd';
+                    setTimeout(() => {
+                        this.style.backgroundColor = '';
+                    }, 300);
+                }
+            });
+        });
+
+        // 分页按钮点击效果
+        const pageBtns = document.querySelectorAll('.page-btn');
+        pageBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                pageBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    });
+</script>
+</body>
+</html>

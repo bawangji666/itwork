@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>岗位详情 - 全屏模式</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            font-weight: 600;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.85;
+            font-size: 16px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            overflow: hidden;
+            gap: 20px;
+        }
+
+        .info-panel {
+            width: 300px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .company-info {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeef2;
+        }
+
+        .company-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4b6cb7 0%, #3a56a4 100%);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+        }
+
+        .company-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .job-title {
+            font-size: 18px;
+            color: #4b6cb7;
+            font-weight: 500;
+        }
+
+        .quick-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .info-item i {
+            color: #4b6cb7;
+            font-size: 18px;
+            width: 20px;
+        }
+
+        .info-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .actions-panel {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            border: none;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, #4b6cb7 0%, #3a56a4 100%);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(75, 108, 183, 0.4);
+        }
+
+        .back-list-btn {
+            background: #f8f9fa;
+            color: #4a5568;
+            border: 1px solid #d1d9e6;
+        }
+
+        .back-list-btn:hover {
+            background: #edf2f7;
+            border-color: #c3cfe2;
+        }
+
+        .content-panel {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid #eaeef2;
+            background: #f8f9fa;
+        }
+
+        .content-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .content-subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .content-body {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #4b6cb7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #4b6cb7;
+            font-size: 20px;
+        }
+
+        .section-content {
+            background: #f8f9fa;
+            border: 1px solid #eaeef2;
+            border-radius: 8px;
+            padding: 20px;
+            line-height: 1.8;
+            color: #2c3e50;
+            font-size: 15px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .time-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .time-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .time-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+
+        .time-value {
+            font-size: 16px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .info-panel {
+                width: 100%;
+                flex-direction: row;
+                align-items: center;
+            }
+
+            .company-info {
+                border-bottom: none;
+                border-right: 1px solid #eaeef2;
+                padding-right: 20px;
+                margin-right: 20px;
+                text-align: left;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .company-logo {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+                margin: 0;
+            }
+
+            .quick-info {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .info-item {
+                flex: 1;
+                min-width: 150px;
+            }
+
+            .actions-panel {
+                flex-direction: row;
+                margin-top: 0;
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .main-content {
+                padding: 10px;
+            }
+
+            .info-panel {
+                flex-direction: column;
+            }
+
+            .company-info {
+                border-right: none;
+                border-bottom: 1px solid #eaeef2;
+                padding-right: 0;
+                margin-right: 0;
+                padding-bottom: 15px;
+                margin-bottom: 15px;
+                text-align: center;
+                flex-direction: column;
+            }
+
+            .quick-info {
+                flex-direction: column;
+            }
+
+            .actions-panel {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .content-body {
+                padding: 20px;
+            }
+
+            .time-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <!-- 使用Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h2>岗位详情</h2>
+                <p>全屏模式 - 查看岗位详细信息</p>
+            </div>
+            <a th:href="@{/positions}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> 返回列表
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="info-panel">
+            <div class="company-info">
+                <div class="company-logo">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div>
+                    <div class="company-name" th:text="${jobPosition.companyName}">公司名称</div>
+                    <div class="job-title" th:text="${jobPosition.jobName}">岗位名称</div>
+                </div>
+            </div>
+
+            <div class="quick-info">
+                <div class="info-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <div class="info-text">
+                        <div class="info-label">薪资范围</div>
+                        <div class="info-value" th:text="${jobPosition.salary}">-</div>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div class="info-text">
+                        <div class="info-label">工作地点</div>
+                        <div class="info-value" th:text="${jobPosition.workLocation}">-</div>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <i class="fas fa-clock"></i>
+                    <div class="info-text">
+                        <div class="info-label">最后更新</div>
+                        <div class="info-value" th:text="${jobPosition.lastUpdate != null ? #temporals.format(jobPosition.lastUpdate, 'yyyy-MM-dd HH:mm:ss') : '-'}">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions-panel">
+                <a th:href="@{'/positions/' + ${jobPosition.id} + '/edit'}" class="action-btn edit-btn">
+                    <i class="fas fa-edit"></i> 编辑岗位
+                </a>
+                <a th:href="@{/positions}" class="action-btn back-list-btn">
+                    <i class="fas fa-list"></i> 岗位列表
+                </a>
+            </div>
+        </div>
+
+        <div class="content-panel">
+            <div class="content-header">
+                <div class="content-title">岗位详细信息</div>
+                <div class="content-subtitle">全面了解岗位要求和职责</div>
+            </div>
+
+            <div class="content-body">
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-user-check"></i>
+                        <span>岗位要求</span>
+                    </h3>
+                    <div class="section-content" th:text="${jobPosition.requirements}">
+                        - 5年以上Java开发经验，熟悉Spring Cloud微服务架构
+                        - 有高并发系统设计经验，熟悉分布式缓存和消息队列
+                        - 具备良好的代码规范和团队协作能力
+                        - 计算机相关专业本科及以上学历
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-tasks"></i>
+                        <span>岗位描述</span>
+                    </h3>
+                    <div class="section-content" th:text="${jobPosition.jobDesc}">
+                        - 负责核心业务系统架构设计与开发
+                        - 参与系统性能优化，解决技术难题
+                        - 指导初级工程师，参与代码评审和技术方案讨论
+                        - 跟踪业界技术发展，引入新技术提升系统能力
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i>
+                        <span>时间信息</span>
+                    </h3>
+                    <div class="time-info">
+                        <div class="time-item">
+                            <div class="time-label">记录时间</div>
+                            <div class="time-value" th:text="${jobPosition.recordDate != null ? #temporals.format(jobPosition.recordDate, 'yyyy-MM-dd HH:mm:ss') : '-'}">-</div>
+                        </div>
+                        <div class="time-item">
+                            <div class="time-label">最后修改</div>
+                            <div class="time-value" th:text="${jobPosition.lastUpdate != null ? #temporals.format(jobPosition.lastUpdate, 'yyyy-MM-dd HH:mm:ss') : '-'}">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 简单的交互效果
+    document.addEventListener('DOMContentLoaded', function() {
+        // 为内容区域添加滚动监听
+        const contentBody = document.querySelector('.content-body');
+        if (contentBody) {
+            contentBody.addEventListener('scroll', function() {
+                const scrollPercentage = (this.scrollTop / (this.scrollHeight - this.clientHeight)) * 100;
+                console.log('滚动进度:', scrollPercentage.toFixed(2) + '%');
+            });
+        }
+
+        // 为信息项添加点击效果
+        const infoItems = document.querySelectorAll('.info-item');
+        infoItems.forEach(item => {
+            item.addEventListener('click', function() {
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+    });
+</script>
+</body>
+</html>

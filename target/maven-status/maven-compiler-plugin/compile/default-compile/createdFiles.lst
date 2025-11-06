@@ -1,0 +1,5 @@
+com\example\itwork\repository\JobPositionRepository.class
+com\example\itwork\controller\JobPositionController.class
+com\example\itwork\ItworkApplication.class
+com\example\itwork\service\JobPositionService.class
+com\example\itwork\model\JobPosition.class
